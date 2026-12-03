@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1]
+
+### Changed
+
+- Claude Code asks for the API key in plugin settings (`userConfig`).
+- Codex: README adds a `codex mcp add` step so the key is sent.
+- `ship24-track` skill: falls back to `search_tracking` on `tracker_not_found`.
+
+### Added
+
+- `.codex-mcp.json` for Codex.
+- `privacyPolicyUrl`, required by the Claude plugin directory.
+
 ## [1.0.0] - 2026-09-09
 
 ### Added

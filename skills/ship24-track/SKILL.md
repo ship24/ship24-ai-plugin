@@ -24,13 +24,17 @@ on the plan attached to the API key.
 | Per-shipment plan, tracker exists | `get_tracking_results` (by `trackerId`) or `search_tracking_by_number` | Reads stored results; the second may return several trackers because tracking numbers are not unique. |
 | Need a courier code | `get_couriers` | Once per session, then reuse; the list is large and rate limited to 1 request per second. |
 
+If you don't know whether the number is already tracked, start with `search_tracking` (or `track` when the
+key has no per-call plan). `search_tracking_by_number` only finds existing trackers: if it answers
+`tracker_not_found`, switch to `search_tracking` or `track`.
+
 Do not call `create_tracker` and then poll in a conversation: `track` does both in one step. Do not force a
 `courierCode` unless the user named the courier; Ship24 detects it.
 
 Every call spends the account's quota exactly like a direct API call.
 
-If `tools/list` works but every call answers `401`, the key is missing or invalid: set a valid `SHIP24_API_KEY`
-where the host tool reads it and reconnect. If `search_tracking` is absent, the key has no per-call plan; use `track`.
+If `tools/list` works but every call answers `401`, the key is missing or invalid: set a valid key (Claude Code:
+Configure options in `/plugin`; other hosts: `SHIP24_API_KEY`) and reconnect. If `search_tracking` is absent, the key has no per-call plan; use `track`.
 
 ## Reporting the result
 
