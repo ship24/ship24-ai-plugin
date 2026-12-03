@@ -56,10 +56,10 @@ API calls.
 
 ## Your API key
 
-Every host reads the same variable: `SHIP24_API_KEY`. Create a key in the
-[Ship24 dashboard](https://dashboard.ship24.com/integrations/api-keys) (a free plan is available), preferably a
-dedicated one for AI tools so it can be revoked on its own. The skills work without a key; the MCP tools list
-without a key but every tool call answers `401` until one is set.
+Create a key in the [Ship24 dashboard](https://dashboard.ship24.com/integrations/api-keys) (a free plan is
+available), ideally a dedicated one for AI tools. Every tool call needs a key.
+
+Claude Code asks for the key in its plugin settings. Other hosts read the `SHIP24_API_KEY` environment variable:
 
 ```bash
 # macOS / Linux
@@ -78,7 +78,7 @@ $env:SHIP24_API_KEY = "apik_your_key_here"
 /plugin install ship24@ship24
 ```
 
-Export `SHIP24_API_KEY` in the shell that launches Claude Code. Skills appear as `/ship24:ship24-track`,
+Then add your key: `/plugin` → **Ship24 Tracking** → **Configure options**. Skills appear as `/ship24:ship24-track`,
 `/ship24:ship24-integration`, and so on; `/mcp` lists the `ship24-tracking` server. If you previously ran
 `claude mcp add ... ship24-tracking ...` by hand, remove that entry (`claude mcp remove ship24-tracking`) to
 avoid duplicate tools.
@@ -96,9 +96,13 @@ codex plugin marketplace add ship24/ship24-ai-plugin
 codex plugin add ship24@ship24
 ```
 
-Export `SHIP24_API_KEY` before starting Codex. Codex documents `bearer_token_env_var` as the way to authenticate
-an HTTP MCP server; if the `ship24-tracking` tools answer `401`, add
-`bearer_token_env_var = "SHIP24_API_KEY"` under `[mcp_servers.ship24-tracking]` in `~/.codex/config.toml`.
+Codex doesn't yet send the key from the plugin's config, so add the server once yourself:
+
+```bash
+codex mcp add ship24-tracking --url https://api.ship24.com/mcp --bearer-token-env-var SHIP24_API_KEY
+```
+
+Then export `SHIP24_API_KEY` before starting Codex.
 
 ### GitHub Copilot and VS Code
 
