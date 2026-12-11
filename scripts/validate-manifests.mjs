@@ -8,12 +8,16 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MCP_URL = 'https://api.ship24.com/mcp';
 // biome-ignore lint/suspicious/noTemplateCurlyInString: the manifests must contain this placeholder literally
 const KEY_HEADER = 'Bearer ${SHIP24_API_KEY}';
+// biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code fills this in from the plugin's userConfig
+const CLAUDE_KEY_HEADER = 'Bearer ${user_config.SHIP24_API_KEY}';
+const PRIVACY_URL = 'https://www.ship24.com/privacy-policy';
 
 const MANIFEST_FILES = {
   packageJson: 'package.json',
   claudePlugin: '.claude-plugin/plugin.json',
   claudeMarketplace: '.claude-plugin/marketplace.json',
   mcp: '.mcp.json',
+  codexMcp: '.codex-mcp.json',
   mcpLower: 'mcp.json',
   rootPlugin: 'plugin.json',
   cursorPlugin: '.cursor-plugin/plugin.json',
@@ -99,11 +103,36 @@ async function main() {
 
   if (docs.mcp) {
     const server = docs.mcp.mcpServers?.['ship24-tracking'];
-    if (server?.headers?.Authorization !== KEY_HEADER) {
-      fail(`.mcp.json: ship24-tracking headers.Authorization must be "${KEY_HEADER}".`);
+    if (server?.headers?.Authorization !== CLAUDE_KEY_HEADER) {
+      fail(`.mcp.json: ship24-tracking headers.Authorization must be "${CLAUDE_KEY_HEADER}".`);
     }
     if (server?.url !== MCP_URL) {
       fail('.mcp.json: ship24-tracking url must be "https://api.ship24.com/mcp".');
+    }
+  }
+
+  if (docs.claudePlugin) {
+    const keyOption = docs.claudePlugin.userConfig?.SHIP24_API_KEY;
+    if (!keyOption) {
+      fail('.claude-plugin/plugin.json: userConfig.SHIP24_API_KEY must be declared.');
+    } else if (keyOption.sensitive !== true || keyOption.required !== true) {
+      fail('.claude-plugin/plugin.json: userConfig.SHIP24_API_KEY must be sensitive and required.');
+    }
+    if (docs.claudePlugin.privacyPolicyUrl !== PRIVACY_URL) {
+      fail(`.claude-plugin/plugin.json: privacyPolicyUrl must be "${PRIVACY_URL}".`);
+    }
+  }
+
+  if (docs.codexMcp) {
+    const server = docs.codexMcp.mcpServers?.['ship24-tracking'];
+    if (server?.url !== MCP_URL) {
+      fail('.codex-mcp.json: ship24-tracking url must be "https://api.ship24.com/mcp".');
+    }
+    if (server?.bearer_token_env_var !== 'SHIP24_API_KEY') {
+      fail('.codex-mcp.json: ship24-tracking bearer_token_env_var must be "SHIP24_API_KEY".');
+    }
+    if (server?.headers) {
+      fail('.codex-mcp.json: ship24-tracking must not set headers.');
     }
   }
 
@@ -157,8 +186,8 @@ async function main() {
   }
 
   if (docs.codexPlugin) {
-    if (docs.codexPlugin.mcpServers !== './.mcp.json') {
-      fail('.codex-plugin/plugin.json: mcpServers must point at "./.mcp.json".');
+    if (docs.codexPlugin.mcpServers !== './.codex-mcp.json') {
+      fail('.codex-plugin/plugin.json: mcpServers must point at "./.codex-mcp.json".');
     }
     if (docs.codexPlugin.skills !== './skills/') {
       fail('.codex-plugin/plugin.json: skills must be "./skills/".');

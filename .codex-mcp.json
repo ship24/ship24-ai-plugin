@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ship24-tracking": {
+      "url": "https://api.ship24.com/mcp",
+      "bearer_token_env_var": "SHIP24_API_KEY"
+    }
+  }
+}
