@@ -9,9 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Claude Code asks for the API key in plugin settings (`userConfig`).
+- Claude Code asks for the API key in plugin settings (`userConfig`) and no longer reads `SHIP24_API_KEY`.
+  If you set that variable for 1.0.0, run `/plugin configure ship24@ship24` to enter the key.
 - Codex: README adds a `codex mcp add` step so the key is sent.
-- `ship24-track` skill: falls back to `search_tracking` on `tracker_not_found`.
+- `ship24-track` skill: checks existing trackers first, then falls back to `search_tracking` or `track` on
+  `tracker_not_found`.
 
 ### Added
 

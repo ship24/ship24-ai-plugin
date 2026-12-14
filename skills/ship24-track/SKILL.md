@@ -24,9 +24,9 @@ on the plan attached to the API key.
 | Per-shipment plan, tracker exists | `get_tracking_results` (by `trackerId`) or `search_tracking_by_number` | Reads stored results; the second may return several trackers because tracking numbers are not unique. |
 | Need a courier code | `get_couriers` | Once per session, then reuse; the list is large and rate limited to 1 request per second. |
 
-If you don't know whether the number is already tracked, start with `search_tracking` (or `track` when the
-key has no per-call plan). `search_tracking_by_number` only finds existing trackers: if it answers
-`tracker_not_found`, switch to `search_tracking` or `track`.
+If you don't know whether the number is already tracked, call `search_tracking_by_number` first when it is
+listed: it reads existing trackers for free. If it answers `tracker_not_found` or is not listed, use
+`search_tracking`, or `track` when the key has no per-call plan.
 
 Do not call `create_tracker` and then poll in a conversation: `track` does both in one step. Do not force a
 `courierCode` unless the user named the courier; Ship24 detects it.
