@@ -26,6 +26,26 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match package.json version $version"
             exit 1
           fi
+      - name: Publish the Claude directory branch
+        # The Claude plugin directory follows this branch: only the files Claude loads, rebuilt per release.
+        run: |
+          tree="$RUNNER_TEMP/claude-directory"
+          if git fetch --depth=1 origin claude-directory; then
+            git worktree add --detach "$tree" FETCH_HEAD
+          else
+            git worktree add --orphan -b claude-directory "$tree"
+          fi
+          node scripts/build-claude-plugin.mjs "$tree"
+          git -C "$tree" add -A
+          if git -C "$tree" diff --cached --quiet; then
+            echo "claude-directory already matches $GITHUB_REF_NAME"
+            exit 0
+          fi
+          git -C "$tree" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "ship24 $GITHUB_REF_NAME ($GITHUB_SHA)"
+          # Pushed from the main checkout, where actions/checkout keeps the token.
+          git push origin "$(git -C "$tree" rev-parse HEAD):refs/heads/claude-directory"
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

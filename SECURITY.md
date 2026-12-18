@@ -4,9 +4,10 @@
 
 The plugin never stores or transmits your Ship24 API key itself. The host tool (Claude Code, Cursor, Codex,
 Gemini CLI, ...) reads the `SHIP24_API_KEY` environment variable or its own secret store and sends it as an
-`Authorization: Bearer` header to exactly one destination: `https://api.ship24.com/mcp`, Ship24's hosted MCP
-server. Nothing in this repository calls the network: skills, the agent and the scripts contain no outbound
-requests, and the webhook test receiver only listens on localhost.
+`Authorization: Bearer` header to `https://api.ship24.com/mcp`, Ship24's hosted MCP server. The `curl`
+fallbacks some skills show send it to the Ship24 API (`https://api.ship24.com/public/v1`), and only when you or
+the agent run them. Nothing the plugin ships calls the network on its own, and the webhook test receiver listens
+on `127.0.0.1` only and refuses to start without a webhook secret.
 
 Treat the key like a password: it grants access to your account's tracking data and quota. Create a dedicated
 key for AI tools in the dashboard so it can be revoked on its own.

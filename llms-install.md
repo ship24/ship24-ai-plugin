@@ -13,7 +13,7 @@ Ask the user for the key before writing any configuration. Do not invent or gues
 
 ## Configuration
 
-Add this entry to the agent's own MCP settings file, replacing `apik_your_key_here` with the user's
+Add this entry to the agent's own MCP settings file, replacing `YOUR_API_KEY` with the user's
 key. For Cline this is the global `cline_mcp_settings.json` that Cline manages (open it from the MCP
 Servers panel → Configure MCP Servers). Edit that existing file. Do not create a new
 `cline_mcp_settings.json` in the user's project or workspace folder: Cline won't read it there.
@@ -25,7 +25,7 @@ Servers panel → Configure MCP Servers). Edit that existing file. Do not create
       "type": "streamableHttp",
       "url": "https://api.ship24.com/mcp",
       "headers": {
-        "Authorization": "Bearer apik_your_key_here"
+        "Authorization": "Bearer YOUR_API_KEY"
       },
       "disabled": false,
       "autoApprove": []

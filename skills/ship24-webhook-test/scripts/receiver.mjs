@@ -5,10 +5,28 @@ import http from 'node:http';
 const port = Number.parseInt(process.env.PORT || '3000', 10);
 const secret = process.env.SHIP24_WEBHOOK_SECRET ? Buffer.from(process.env.SHIP24_WEBHOOK_SECRET) : null;
 const logFile = process.env.LOG_FILE || null;
+const insecure = process.argv.includes('--insecure');
 const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_LOGGED_CHARS = 200;
+
+if (!secret && !insecure) {
+  console.error('Set SHIP24_WEBHOOK_SECRET to the Webhook Secret from Dashboard → Integrations → Webhooks,');
+  console.error('or pass --insecure to accept unauthenticated requests in a local-only test (never behind a tunnel).');
+  process.exit(1);
+}
+
+// Payload text ends up in logs an agent may read, so keep every logged string short and printable.
+function clean(value) {
+  if (typeof value === 'string') return value.replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, MAX_LOGGED_CHARS);
+  if (Array.isArray(value)) return value.slice(0, 20).map(clean);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [clean(key), clean(item)]));
+  }
+  return value;
+}
 
 function log(entry) {
-  const line = `${JSON.stringify({ timestamp: new Date().toISOString(), ...entry })}\n`;
+  const line = `${JSON.stringify({ timestamp: new Date().toISOString(), ...clean(entry) })}\n`;
   if (logFile) fs.appendFileSync(logFile, line);
   else process.stdout.write(line);
 }
@@ -16,7 +34,7 @@ function log(entry) {
 function maskAuth(header) {
   if (!header) return null;
   const [scheme] = header.split(' ');
-  return `${scheme} [masked]`;
+  return /^(Bearer|Basic)$/i.test(scheme) ? `${scheme} [masked]` : '[masked]';
 }
 
 function secretMatches(header) {
@@ -119,7 +137,8 @@ async function handle(req, res) {
   logPayload(req, payload);
 }
 
-http.createServer(handle).listen(port, () => {
-  console.log(`Ship24 webhook test receiver listening on http://localhost:${port} (POST any path)`);
-  console.log(`secret check: ${secret ? 'on' : 'off (set SHIP24_WEBHOOK_SECRET to enable)'}; log: ${logFile ?? 'stdout'}`);
+// Loopback only: tunnels connect locally, and nothing else on the network reaches the receiver.
+http.createServer(handle).listen(port, '127.0.0.1', () => {
+  console.log(`Ship24 webhook test receiver listening on http://127.0.0.1:${port} (POST any path)`);
+  console.log(`secret check: ${secret ? 'on' : 'off (--insecure)'}; log: ${logFile ?? 'stdout'}`);
 });

@@ -22,12 +22,14 @@ jobs:
       - run: pnpm lint:skills
       - run: pnpm validate:skills
       - run: pnpm validate:manifests
+      - run: pnpm build:claude
       - name: Claude Code plugin validation
         # Depends on installing the Claude Code CLI; kept advisory so a CLI packaging change never blocks the repo.
         continue-on-error: true
         run: |
-          npm install -g @anthropic-ai/claude-code@2.1.258
+          npm install -g @anthropic-ai/claude-code@2.1.352
           pnpm validate:claude
+          pnpm validate:directory
 
   links:
     runs-on: ubuntu-latest

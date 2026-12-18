@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Claude plugin directory listing: `icon`, `termsOfServiceUrl`, `documentationUrl` and `supportUrl` in the
+  Claude Code manifest, a listing README (`docs/claude-directory.md`), and a `claude-directory` branch that the
+  release workflow rebuilds with only the files Claude Code loads.
+
+### Changed
+
+- `ship24-webhook-test`: the receiver listens on `127.0.0.1` only, refuses to start without
+  `SHIP24_WEBHOOK_SECRET` (`--insecure` for local-only tests), and shortens and strips logged strings. The
+  walkthrough sets the secret before opening a tunnel and no longer suggests LocalTunnel through `npx`.
+- API key placeholders read `YOUR_API_KEY`.
+
 ## [1.0.1]
 
 ### Changed
