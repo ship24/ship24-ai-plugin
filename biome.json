@@ -12,7 +12,8 @@
       "!**/agents",
       "!**/assets",
       "!**/*.md",
-      "!**/pnpm-lock.yaml"
+      "!**/pnpm-lock.yaml",
+      "!**/dist"
     ]
   },
   "formatter": {

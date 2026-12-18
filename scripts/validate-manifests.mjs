@@ -66,6 +66,34 @@ async function fileExists(relativePath) {
   }
 }
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+// The listing icon rule as Claude Code 2.1.352 states it; the directory may keep the first icon it sees.
+async function checkDirectoryIcon(iconPath) {
+  const label = `.claude-plugin/plugin.json icon "${iconPath}"`;
+  let png;
+  try {
+    png = await readFile(path.join(ROOT, iconPath));
+  } catch {
+    fail(
+      `${label}: file not found. Add a square PNG of 512 to 2048 px before saving in the portal.`,
+    );
+    return;
+  }
+  if (png.length < 24 || !png.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    fail(`${label}: not a PNG file.`);
+    return;
+  }
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  if (width !== height || width < 512 || width > 2048) {
+    fail(`${label}: is ${width}x${height}; it must be square, 512 to 2048 px.`);
+  }
+  if (png.length >= 2 * 1024 * 1024) {
+    fail(`${label}: is ${png.length} bytes; it must be under 2 MB.`);
+  }
+}
+
 async function main() {
   const docs = {};
   for (const [key, relativePath] of Object.entries(MANIFEST_FILES)) {
@@ -227,6 +255,10 @@ async function main() {
 
   if (!(await fileExists('assets/logo.png'))) {
     fail('assets/logo.png is missing.');
+  }
+
+  if (docs.claudePlugin?.icon) {
+    await checkDirectoryIcon(docs.claudePlugin.icon);
   }
 
   if (failures.length > 0) {

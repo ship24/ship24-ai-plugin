@@ -22,6 +22,8 @@ command works as `npx pnpm@10.34.5 <command>`.
 | `pnpm validate:skills` | Agent Skills reference validator, when available |
 | `pnpm validate:manifests` | JSON validity, schema check, version equality, API key placeholders |
 | `pnpm validate:claude` | `claude plugin validate --strict` on the Claude Code manifests, skills and agents |
+| `pnpm build:claude` | Write the Claude plugin directory tree to `dist/claude-plugin` |
+| `pnpm validate:directory` | Build that tree and run the plugin directory checks on it |
 | `pnpm test` | Unit tests for the OpenAPI renderer |
 | `pnpm bump <patch\|minor\|major\|x.y.z>` | Bump the version in `package.json` and every manifest |
 | `pnpm check` | Everything CI runs |
@@ -75,7 +77,11 @@ Maintainers only.
 1. Add a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`.
 2. `pnpm bump patch|minor|major`, then `pnpm check`.
 3. Commit as `chore: release vX.Y.Z`, tag with `git tag -a vX.Y.Z -m vX.Y.Z` (annotated, so that `git push --follow-tags` pushes it), then `git push --follow-tags`. The `release` workflow
-   creates the GitHub Release.
+   creates the GitHub Release and rebuilds the `claude-directory` branch.
+
+The Claude plugin directory follows the `claude-directory` branch, not `main`. It holds only what Claude Code
+loads (`.claude-plugin/plugin.json`, its icon, `.mcp.json`, `skills/`, `agents/`), plus `LICENSE` and
+`docs/claude-directory.md` as its `README.md`. Never edit that branch by hand: the next release overwrites it.
 
 Version lives in `package.json` and is mirrored into every manifest by the bump script; CI fails when they
 diverge.

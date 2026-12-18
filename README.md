@@ -63,10 +63,10 @@ Claude Code asks for the key in its plugin settings. Other hosts read the `SHIP2
 
 ```bash
 # macOS / Linux
-export SHIP24_API_KEY=apik_your_key_here
+export SHIP24_API_KEY=YOUR_API_KEY
 
 # Windows PowerShell
-$env:SHIP24_API_KEY = "apik_your_key_here"
+$env:SHIP24_API_KEY = "YOUR_API_KEY"
 ```
 
 ## Install
@@ -169,8 +169,8 @@ Installs the eight skills only (no MCP server). Add the MCP server to your tool 
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). Nothing in this repository calls the network: the host tool sends your key to
-`https://api.ship24.com/mcp` and nowhere else. The webhook test receiver only listens locally.
+See [SECURITY.md](SECURITY.md). The host tool sends your key to `https://api.ship24.com/mcp`; the `curl`
+fallbacks in the skills send it to the Ship24 API. The webhook test receiver listens on `127.0.0.1` only.
 
 ## Contributing
 

@@ -77,7 +77,7 @@ Do not write code until plan type, key handling (env var) and update mechanism a
 
 ```bash
 # .env (never committed)
-SHIP24_API_KEY=apik_your_key_here
+SHIP24_API_KEY=YOUR_API_KEY
 ```
 
 ### Route by plan

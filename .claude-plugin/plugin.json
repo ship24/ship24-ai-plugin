@@ -12,6 +12,10 @@
   "repository": "https://github.com/ship24/ship24-ai-plugin",
   "license": "MIT",
   "privacyPolicyUrl": "https://www.ship24.com/privacy-policy",
+  "termsOfServiceUrl": "https://www.ship24.com/terms",
+  "documentationUrl": "https://docs.ship24.com/integrate-with-ai",
+  "supportUrl": "https://github.com/ship24/ship24-ai-plugin/issues",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "ship24",
     "tracking",
